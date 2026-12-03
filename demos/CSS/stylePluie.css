@@ -15,7 +15,7 @@ body{
 }
 #cursor{
     position: fixed;
-    background: url(../media/imgCursor/livreOuvertPetit.png)  ;
+    background: url(../../media/imgCursor/livreOuvertPetit.png)  ;
     object-fit: cover;
     width:200px;
     height: 153px;
