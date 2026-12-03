@@ -6,7 +6,7 @@ const openPopup = (e) => {
   let gridItemClicked = e.target.closest(".grid-item");
   let clickedImageName = gridItemClicked.id;
   popupBg.classList.add("active");
-  popupImg.src = `./media/mini_planetes/${clickedImageName}.jpg`;
+  popupImg.src = `../media/mini_planetes/${clickedImageName}.jpg`;
 };
 
 const closePopup = () => {
