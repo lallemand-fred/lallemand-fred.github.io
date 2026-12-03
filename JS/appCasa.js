@@ -1,5 +1,4 @@
-/* Lallemand Frédéric — Portfolio Cinéma × Parallax
-   Conversion statique (vanilla JS) depuis siteClaude/cinema.jsx (2026-07-02) */
+/* Lallemand Frédéric — Portfolio Cinéma × Parallax */
 
 document.addEventListener("DOMContentLoaded", () => {
 
