@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("scroll", onTopbarScroll, { passive: true });
   }
 
-  /* ---------- Menu burger (≤ 980px) ---------- */
+  /* ---------- Menu burger (≤ 820px) ---------- */
   const burger = document.querySelector(".burger");
   if (burger && topbar) {
     const menuNav = document.getElementById("menuNav");
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
     menuNav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => basculerMenu(false)));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") basculerMenu(false); });
     document.addEventListener("click", (e) => { if (!topbar.contains(e.target)) basculerMenu(false); });
-    window.matchMedia("(max-width: 980px)").addEventListener("change", (e) => { if (!e.matches) basculerMenu(false); });
+    window.matchMedia("(max-width: 820px)").addEventListener("change", (e) => { if (!e.matches) basculerMenu(false); });
   }
 
   /* ---------- Parallax hero (origine — inchangé) ---------- */
