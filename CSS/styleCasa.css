@@ -1238,6 +1238,19 @@ section.blk {
   }
 }
 
+/* ---------- JARDIBODY (section phare dédiée) ---------- */
+/* carte phare : pas besoin du min-height de la fenêtre Web lab, y'a pas de pellicule en dessous */
+#jardibody .project-card {
+  min-height: auto;
+}
+.project-logo {
+  display: block;
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+  margin-bottom: 22px;
+}
+
 /* ---------- CONTACT ---------- */
 .blk.contact {
   padding: 70px 0;
