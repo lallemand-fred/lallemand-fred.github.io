@@ -170,7 +170,7 @@ nav.top-links a:hover::after {
   transform: scaleX(1);
 }
 
-/* ---------- MENU BURGER (≤ 820px, quand le menu du haut rentre plus) ----------
+/* ---------- MENU BURGER (≤ 980px, quand le menu du haut rentre plus) ----------
    c le même <nav> que sur desktop, juste restylé en panneau qui descend sous la navbar */
 .burger {
   display: none;
@@ -217,7 +217,7 @@ header.top.menu-ouvert .burger span:nth-child(2) {
   transform: rotate(-45deg);
 }
 
-@media (max-width: 845px) {
+@media (max-width: 980px) {
   .burger {
     display: block;
   }
@@ -262,7 +262,7 @@ header.top.menu-ouvert .burger span:nth-child(2) {
   nav.top-links a:last-child {
     border-bottom: 0;
   }
-  /* numéro 01..06 façon numéros de section */
+  /* numéro 01..07 façon numéros de section */
   nav.top-links a::before {
     content: counter(lien, decimal-leading-zero);
     font-family: "JetBrains Mono", monospace;
