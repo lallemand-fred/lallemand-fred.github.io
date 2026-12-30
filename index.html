@@ -452,38 +452,117 @@
               développement.
             </p>
           </div>
-          <div class="project-card reveal">
-            <div class="stamp">En<br />dév.</div>
-            <img
-              class="project-logo"
-              src="media/jardibody-jb.png"
-              alt="Logo Jardibody"
-            />
-            <span class="role">Angular · Three.js · NestJS · PostgreSQL</span>
-            <h3>Jardibody</h3>
-            <p>
-              Mon travail de fin d'études, en plein développement : une
-              application web gratuite qui aide à concevoir son potager en
-              permaculture adapté à la réalité de chacun — espace, climat,
-              moyens, et surtout le corps (douleurs, mobilité). Le projet
-              s'accompagne d'une chaîne de contenu et d'une marque déposée.
-            </p>
-            <div class="project-links">
-              <a
-                class="project-link"
-                href="https://jardibody.com"
-                target="_blank"
-                rel="noopener"
-                >jardibody.com →</a
-              >
-              <a
-                class="project-link"
-                href="https://www.youtube.com/@jardibody"
-                target="_blank"
-                rel="noopener"
-                >Chaîne YouTube →</a
-              >
+          <!-- ===== Parallax Jardibody (étape 0 : 2 couches d'herbe) =====
+               ordre DOM = profondeur : la 1re <img> est DERRIÈRE, la dernière DEVANT.
+               data-coef = vitesse au scroll (petit = lent, grand = rapide).
+               Pour tester : inverser les 2 <img> et/ou changer les data-coef. -->
+          <div class="jb-fenetre">
+          <div class="jb-scene">
+            <!-- contenu qui ÉMERGE de derrière l'herbe (z sous l'herbe de fond) :
+                 le texte à gauche, les boutons à droite ; montent du bas au scroll -->
+            <div class="jb-fond">
+              <p class="jb-slide jb-texte" id="jbTexte" data-cote="bas" data-ordre="3">
+                Mon travail de fin d'études, en plein développement : une
+                application web gratuite qui aide à concevoir son potager en
+                permaculture adapté à la réalité de chacun — espace, climat,
+                moyens, et surtout le corps (douleurs, mobilité). Le projet
+                s'accompagne d'une chaîne de contenu et d'une marque déposée.
+              </p>
+              <div class="jb-liens">
+                <a
+                  class="project-link jb-slide"
+                  id="jbLien1"
+                  data-cote="bas"
+                  data-ordre="4"
+                  href="https://jardibody.com"
+                  target="_blank"
+                  rel="noopener"
+                  >jardibody.com →</a
+                >
+                <a
+                  class="project-link jb-slide"
+                  id="jbLien2"
+                  data-cote="bas"
+                  data-ordre="5"
+                  href="https://www.youtube.com/@jardibody"
+                  target="_blank"
+                  rel="noopener"
+                  >Chaîne YouTube →</a
+                >
+              </div>
             </div>
+            <div class="jb-fondu" aria-hidden="true"></div>
+            <!-- ARRIÈRE : plus sombre + petits brins, placé derrière.
+                 data-h = taille affichée, data-bottom = position verticale de repos,
+                 data-coef = vitesse de glissement HORIZONTAL (petit = lent = loin). -->
+            <img
+              id="jb-arriere"
+              class="jb-calque"
+              src="media/parallax-jardibody/herbe_haut_4000.png"
+              alt=""
+              data-coef="0.5"
+              data-h="260"
+              data-bottom="-20"
+            />
+            <!-- PLANTE (z5) : tomate qui pousse, en boucle, callée à la MÊME vitesse que
+                 l'avant-plan (data-coef identique) -> reste collée à l'avant-plan au scroll.
+                 Passe derrière l'avant-plan (z10) : les brins d'herbe la recouvrent. -->
+            <div
+              class="jb-sprite"
+              id="jb-tomate"
+              data-coef="0.2"
+              data-bottom="23"
+              aria-hidden="true"
+            ></div>
+            <!-- ESCARGOT (z6) : traverse de gauche à droite, arrive quand les tomates
+                 rougissent, mange pendant la phase "manger", repart à droite.
+                 Position + parallaxe gérées dans appCasa.js (pas de data-coef ici). -->
+            <div class="jb-escargot" id="jb-escargot" aria-hidden="true"></div>
+            <!-- POYO (z7) : la poule qui débarque de gauche quand l'escargot a fini de
+                 manger, le poursuit vers la droite (l'escargot fuit) et sort à droite. -->
+            <div class="jb-poyo" id="jb-poyo" aria-hidden="true"></div>
+            <!-- AVANT : plus claire + gros brins, remplit le bas (dépasse le cadre).
+                 bouge à peine (presque imperceptible) ; l'arrière descend un peu plus vite. -->
+            <img
+              id="jb-avant"
+              class="jb-calque"
+              src="media/parallax-jardibody/herbe_bas_large.png"
+              alt=""
+              data-coef="0.2"
+              data-h="470"
+              data-bottom="-40"
+            />
+          </div>
+          <!-- contenu jardibody : arrive au scroll de hors-cadre gauche vers sa place
+               (overlay au-dessus de la scène). On vide la carte du bas au fur et à mesure. -->
+          <div class="jb-contenu">
+            <span class="role jb-slide" id="jbRole" data-ordre="2"
+              >Angular · Three.js · NestJS · PostgreSQL</span
+            >
+            <div class="jb-ligne-titre">
+              <img
+                class="project-logo jb-slide"
+                id="jbLogo"
+                data-ordre="1"
+                src="media/jardibody-jb.png"
+                alt="Logo Jardibody"
+              />
+              <div class="jb-titre-wrap">
+                <h3 class="jb-slide" id="jbTitre" data-ordre="1">Jardibody</h3>
+              </div>
+            </div>
+          </div>
+          <!-- tampon rouge "En dév." : vient de hors-cadre DROITE, en rotation anti-horaire -->
+          <div
+            class="stamp jb-slide"
+            id="jbStamp"
+            data-cote="droite"
+            data-base-rot="9"
+            data-opmax="0.92"
+            data-ordre="1"
+          >
+            En<br />dév.
+          </div>
           </div>
         </div>
       </section>

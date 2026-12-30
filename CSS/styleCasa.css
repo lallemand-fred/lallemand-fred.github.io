@@ -1649,3 +1649,291 @@ footer.bottom .inner {
 body.lb-lock {
   overflow: hidden;
 }
+
+/* ===== Parallax Jardibody (section 05) — étape 0 : 2 couches d'herbe ===== */
+.jb-scene {
+  position: relative;
+  height: 56vh;
+  min-height: 340px;
+  max-height: 600px;
+  margin-bottom: 56px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.jb-calque {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none; /* décoratif : laisse passer les clics vers les boutons derrière */
+  max-width: none; /* on garde la taille réelle du PNG (4000px), le scène rogne */
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+}
+/* fond : léger flou pour reculer le décor (profondeur) */
+#jb-arriere {
+  z-index: 2; /* au-dessus du contenu "jb-fond" (z1) : le texte/boutons émergent de derrière */
+  filter: blur(0.6px);
+}
+/* avant-plan au-dessus des plantes (z10 > z5), flou plus discret */
+#jb-avant {
+  z-index: 10;
+  filter: blur(0.3px);
+}
+/* sprites animés (plantes, escargot...) : derrière l'avant-plan, devant le fond */
+.jb-sprite {
+  position: absolute;
+  left: 44%;
+  bottom: 0;
+  width: 114px;
+  height: 150px;
+  background-repeat: no-repeat;
+  background-size: 700% 400%; /* planche 7 colonnes x 4 lignes */
+  image-rendering: pixelated;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 5;
+}
+#jb-tomate {
+  /* planche unique de 56 images (croissance + manger bout à bout), calée au
+     sous-pixel sur le bois : une seule image -> aucun changement en vol, donc
+     aucune coupure à la jonction. Grille 7 colonnes x 8 lignes. */
+  background-image: url(../media/parallax-jardibody/tomate_cycle_cale.png);
+  /* +35% vs avant (toujours sous la taille native 165px -> reste net, pas flou) */
+  width: 154px;
+  height: 202px;
+  background-size: 1078px 1616px; /* 7x154 large, 8x202 haut */
+  image-rendering: pixelated;
+  left: calc(44% + 100px); /* bien décalé à droite plutôt qu'en plein centre */
+}
+/* escargot : planche 12 images (6x2) calée sur la coquille + le pied.
+   Il regarde vers la gauche -> scaleX(-1) pour qu'il avance vers la droite.
+   left/transform posés par JS (traversée + parallaxe). */
+.jb-escargot {
+  position: absolute;
+  left: 0;
+  bottom: 25px;
+  width: 75px;
+  height: 56px;
+  background-image: url(../media/parallax-jardibody/escargot_cale.png);
+  background-repeat: no-repeat;
+  background-size: 450px 112px; /* 6x75 large, 2x56 haut (planche 200x150) */
+  image-rendering: pixelated;
+  z-index: 6;
+  pointer-events: none;
+  transform: translateX(-300px) scaleX(-1);
+  will-change: transform;
+}
+/* Poyo : planche 16 images (8x2), regarde déjà vers la droite (pas de flip).
+   left/transform posés par JS (poursuite + parallaxe). */
+.jb-poyo {
+  position: absolute;
+  left: 0;
+  bottom: 28px;
+  width: 96px;
+  height: 112px;
+  background-image: url(../media/parallax-jardibody/poyo_cale.png);
+  background-repeat: no-repeat;
+  background-size: 768px 112px; /* 8x96 large, 1 ligne (8 images de profil) */
+  image-rendering: pixelated;
+  z-index: 7;
+  pointer-events: none;
+  transform: translateX(-300px);
+  will-change: transform;
+}
+/* voile de fondu en haut : la scène naît de la couleur du thème (au-dessus de tout) */
+.jb-fondu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(var(--bg), transparent);
+  z-index: 20;
+  pointer-events: none;
+}
+/* fenêtre jardibody : contexte de position pour le contenu en overlay, SANS rogner
+   (le hors-cadre doit pouvoir sortir jusqu'au bord de l'écran, pas être coupé) */
+.jb-fenetre {
+  position: relative;
+}
+/* contenu jardibody (logo, ligne techno, ...) posé PAR-DESSUS la scène */
+.jb-contenu {
+  position: absolute;
+  top: 4%;
+  left: 6%;
+  z-index: 25; /* au-dessus des couches d'herbe (z5-10) et du voile (z20) */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.jb-contenu .project-logo {
+  margin-bottom: 0; /* l'espacement est géré par le gap du flex */
+}
+/* logo + titre "Jardibody" côte à côte (logo à gauche, titre à droite) */
+.jb-ligne-titre {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%; /* aussi large que la ligne techno au-dessus (l'élément le plus large) */
+}
+/* "Jardibody" centré dans l'espace à droite du logo (du début de THREE.JS à la fin de POSTGRESQL) */
+.jb-titre-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+/* le logo passe AU-DESSUS du titre : quand "Jardibody" glisse de la gauche, il passe dessous */
+.jb-ligne-titre .project-logo {
+  position: relative;
+  z-index: 2;
+}
+.jb-contenu h3 {
+  position: relative;
+  z-index: 1;
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 400;
+  margin: 0;
+}
+.jb-contenu .role {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+/* tampon "En dév." dans la fenêtre : en haut à droite, AU BORD de l'écran (il dépasse un peu,
+   comme dans la carte d'origine : right négatif), au-dessus de la scène */
+.jb-fenetre > .stamp {
+  top: 7%;
+  right: -48px;
+  z-index: 25;
+}
+/* éléments qui arrivent de hors-cadre (gauche ou droite) au scroll (transform posé par JS) */
+.jb-slide {
+  will-change: transform, opacity;
+}
+span.jb-slide {
+  display: inline-block; /* pour pouvoir appliquer un transform à la ligne techno */
+}
+/* contenu qui ÉMERGE de derrière l'herbe : dans la scène, sous l'herbe de fond (z1 < arriere z2) */
+.jb-fond {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none; /* seuls les boutons captent les clics (l'herbe laisse passer) */
+}
+.jb-fond a {
+  pointer-events: auto;
+}
+/* le texte "mon travail..." : à gauche, monte du bas */
+.jb-texte {
+  position: absolute;
+  left: 6%;
+  top: 34%;
+  max-width: 42%;
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 16px;
+  line-height: 1.75;
+}
+/* les deux boutons (jardibody.com puis YouTube) : à droite du plant de tomate, montent du bas */
+.jb-liens {
+  position: absolute;
+  right: 8%;
+  top: 40%;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* les deux boutons centrés l'un sur l'autre */
+  gap: 14px;
+}
+/* ---------- Jardibody — EMPILÉ (tablette + téléphone) : un seul comportement, zéro saut ---------- */
+@media (max-width: 900px) {
+  /* hauteur de scène qui varie en douceur avec la largeur : plus de bascule brutale à 640 */
+  .jb-scene {
+    height: clamp(580px, 72vh, 620px);
+    max-height: none;
+  }
+  .jb-contenu {
+    top: 5%;
+  }
+  .jb-contenu .project-logo {
+    width: 72px;
+    height: 72px;
+  }
+  .jb-contenu h3 {
+    font-size: 30px;
+  }
+  /* "Jardibody" calé juste à droite du logo, avec un écart pour ne pas se cacher dessous */
+  .jb-ligne-titre {
+    gap: 16px;
+  }
+  .jb-titre-wrap {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+  }
+  /* texte HAUT (juste sous le titre, pleine largeur mais plafonné pour rester lisible) et
+     boutons BAS (calés juste au-dessus de l'herbe, à gauche). L'espace entre les deux est
+     occupé par le tuteur du plant -> pas de bande vide, texte bien haut, boutons stables */
+  .jb-texte {
+    left: 6%;
+    right: 6%;
+    top: 27%;
+    max-width: 56ch;
+  }
+  .jb-liens {
+    left: 6%;
+    right: auto;
+    top: auto;
+    bottom: 135px;
+    align-items: flex-start;
+  }
+  /* plant de tomate calé EN PROPORTION (plus de +100px fixe qui le sort du cadre en étroit) */
+  #jb-tomate {
+    left: 42%;
+  }
+  /* tampon "En dév." : sous la ligne techno, côté droit, il ressort juste un peu au bord */
+  .jb-fenetre > .stamp {
+    position: absolute; /* annule le position:static de l'ancienne règle .stamp mobile */
+    top: 12%;
+    right: -16px;
+    padding: 8px 20px;
+    font-size: 13px;
+  }
+}
+/* ---------- Jardibody — téléphone : tailles plus petites + scène pleine largeur ---------- */
+@media (max-width: 640px) {
+  /* la scène (herbe + animation) va d'un bord à l'autre de l'écran : le plant de tomate
+     peut enfin toucher le vrai bord droit (sinon le padding de page le plafonne) */
+  .jb-fenetre {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+  .jb-contenu {
+    gap: 10px;
+  }
+  .jb-contenu .project-logo {
+    width: 60px;
+    height: 60px;
+  }
+  .jb-contenu h3 {
+    font-size: 26px;
+  }
+  .jb-texte {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  /* plant de tomate ancré à DROITE : la feuille de droite arrive au bord de l'écran */
+  #jb-tomate {
+    left: auto;
+    right: -27px;
+  }
+}

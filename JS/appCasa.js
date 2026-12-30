@@ -90,6 +90,238 @@ document.addEventListener("DOMContentLoaded", () => {
     if (frontStart)  frontStart.style.top  = value * 0.08 + "px";
   });
 
+  /* ---------- Parallax Jardibody (section 05) — moteur local au scroll ----------
+     progression 0→1 pendant que la scène traverse l'écran ; chaque calque se
+     décale selon son data-coef (petit = lent, grand = rapide). translate3d pour
+     le GPU, recalcul throttlé en requestAnimationFrame. */
+  const jbScene = document.querySelector(".jb-scene");
+  if (jbScene && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // calques d'herbe + sprites (plantes...) : tout ce qui suit le scroll
+    const mobiles = [...jbScene.querySelectorAll(".jb-calque, .jb-sprite")];
+    // data-h = taille affichée, data-bottom = position de repos ; on les pose une fois
+    mobiles.forEach(c => {
+      if (c.dataset.h) c.style.height = c.dataset.h + "px";
+      if (c.dataset.bottom) c.style.bottom = c.dataset.bottom + "px";
+    });
+    const course = 340; // amplitude totale du mouvement vertical, en px (haut↔bas)
+    let enAttente = false;
+    const majParallax = () => {
+      const r = jbScene.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 quand la scène entre par le bas, 1 quand elle sort par le haut
+      let p = (vh - r.top) / (r.height + vh);
+      p = Math.max(0, Math.min(1, p));
+      mobiles.forEach(c => {
+        const coef = parseFloat(c.dataset.coef) || 0;
+        // centré sur le milieu (p=0.5 = la compo pleine) : à l'entrée le calque est le
+        // plus HAUT, puis il DESCEND au scroll, le plus BAS près de la carte (juste à
+        // fleur). Le fond bouge plus que l'avant -> perspective. Pas de bande noire.
+        const y = (p - 0.5) * coef * course;
+        // les calques d'herbe sont centrés (translateX -50%), pas les sprites
+        const cx = c.classList.contains("jb-calque") ? "translateX(-50%) " : "";
+        c.style.transform = `${cx}translate3d(0, ${y}px, 0)`;
+      });
+      enAttente = false;
+    };
+    const onScrollJb = () => { if (!enAttente) { enAttente = true; requestAnimationFrame(majParallax); } };
+    window.addEventListener("scroll", onScrollJb, { passive: true });
+    window.addEventListener("resize", onScrollJb, { passive: true });
+    majParallax();
+
+    /* --- Animation de la tomate : planche 7x4 (28 images) jouée en boucle ---
+       on fait défiler les images via background-position (centré sur chaque cellule).
+       Étape 1 : boucle continue, le temps de bien caler la planche et le scroll. */
+    // horloge partagée tomate + escargot (même origine que les timestamps rAF)
+    const horloge = performance.now();
+    const CW = 154, CH = 202, TOTAL = 56; // tomate : 56 images (7x8), affichée +35%
+    const parImage = 214;                 // ms par image
+    const cycle = TOTAL * parImage;        // durée d'un cycle complet (~12 s)
+
+    /* --- Animation de la tomate : planche unique 56 images jouée en boucle --- */
+    const tomate = document.getElementById("jb-tomate");
+    if (tomate) {
+      const animerTomate = (t) => {
+        const f = Math.floor((t - horloge) / parImage) % TOTAL;
+        const col = f % 7, ligne = Math.floor(f / 7);
+        tomate.style.backgroundPosition = `${-col * CW}px ${-ligne * CH}px`;
+        requestAnimationFrame(animerTomate);
+      };
+      requestAnimationFrame(animerTomate);
+    }
+
+    /* --- Escargot : marche (12 images 6x2) + traversée gauche->droite ---
+       arrive quand les tomates rougissent, mange pendant la phase "manger",
+       repart à droite. Position et parallaxe verticale calculées ici. */
+    const escargot = document.getElementById("jb-escargot");
+    if (escargot) {
+      const SW = 75, SH = 56, SCOLS = 6, NBE = 12;
+      const parPas = 200; // ms par image de marche (escargot = lent)
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const clamp01 = (k) => Math.max(0, Math.min(1, k));
+      const animerEscargot = (t) => {
+        const dt = t - horloge;
+        // marche en boucle
+        const f = Math.floor(dt / parPas) % NBE;
+        escargot.style.backgroundPosition = `${-(f % SCOLS) * SW}px ${-Math.floor(f / SCOLS) * SH}px`;
+        // progression du cycle (synchro tomate)
+        const p = (dt % cycle) / cycle;
+        const sceneW = jbScene.clientWidth;
+        // le plant de tomate : doit matcher le CSS #jb-tomate selon la largeur
+        // - téléphone (<=640) : ancré à droite (right:-27px) -> left = sceneW - 127
+        // - tablette (<=900)  : left 42%
+        // - desktop           : calc(44% + 100px)
+        const vw = window.innerWidth;
+        const tomateLeft = vw <= 640 ? sceneW - 127 : vw <= 900 ? 0.42 * sceneW : 0.44 * sceneW + 100;
+        const stakePx = tomateLeft + 75;          // ~position du tuteur à l'écran
+        const cible = stakePx - 30;               // s'arrête juste à gauche du tuteur
+        // entre HORS cadre à gauche, sort HORS cadre à droite ; traversée lente et continue.
+        // Il mange jusqu'à ce que la plante soit quasi rasée (eatEnd), puis sort : la sortie
+        // déborde sur le début du cycle suivant (overlap) pour rester à vitesse d'escargot.
+        const depart = -SW, sortie = sceneW + SW;
+        const eatEnd = 0.95, exitDur = 0.20;
+        const overlap = (eatEnd + exitDur) - 1.0; // 0.15 : fin de sortie sur le cycle suivant
+        let centre;
+        if (p < overlap) centre = lerp(cible, sortie, (p + 1 - eatEnd) / exitDur); // sort (cycle précédent)
+        else if (p < 0.28) centre = depart;                                        // hors cadre, caché
+        else if (p < 0.52) centre = lerp(depart, cible, (p - 0.28) / 0.24);        // entre + avance
+        else if (p < eatEnd) centre = cible;                                       // mange (plante finie)
+        else centre = lerp(cible, sortie, (p - eatEnd) / exitDur);                 // repart, sort à droite
+        // fondu UNIQUEMENT à l'entrée gauche (pas de disparition fantôme à droite)
+        const op = clamp01((centre - depart) / (SW * 1.5));
+        escargot.style.opacity = op.toFixed(2);
+        // parallaxe verticale, comme le sol (même coef que l'avant-plan)
+        const r = jbScene.getBoundingClientRect();
+        let ps = (window.innerHeight - r.top) / (r.height + window.innerHeight);
+        ps = Math.max(0, Math.min(1, ps));
+        const y = (ps - 0.5) * 0.2 * course;
+        // rotate(-8deg) APRÈS le flip (donc en repère écran) : tête plus haut, queue plus bas
+        escargot.style.transform = `translateX(${centre - SW / 2}px) translateY(${y}px) rotate(-8deg) scaleX(-1)`;
+        requestAnimationFrame(animerEscargot);
+      };
+      requestAnimationFrame(animerEscargot);
+    }
+
+    /* --- Poyo (la poule) : course (16 images 8x2) + poursuite de l'escargot ---
+       débarque de gauche quand l'escargot a fini de manger, traverse vers la droite
+       (l'escargot fuit devant) et sort à droite. Regarde déjà à droite (pas de flip). */
+    const poyo = document.getElementById("jb-poyo");
+    if (poyo) {
+      const PW = 96, NBP = 8; // 8 images de profil (la course), une seule ligne
+      const parPasP = 90; // ms par image (la poule court vite)
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const clamp01 = (k) => Math.max(0, Math.min(1, k));
+      const animerPoyo = (t) => {
+        const dt = t - horloge;
+        const f = Math.floor(dt / parPasP) % NBP;
+        poyo.style.backgroundPosition = `${-f * PW}px 0px`;
+        const p = (dt % cycle) / cycle;
+        const sceneW = jbScene.clientWidth;
+        const depart = -PW, sortie = sceneW + PW;
+        // débarque quand l'escargot commence à fuir, le poursuit SANS le rattraper
+        // (il part de loin derrière et court un peu moins vite) ; la sortie déborde
+        // sur le début du cycle suivant.
+        const pStart = 0.90, runDur = 0.30;
+        const overlap = (pStart + runDur) - 1.0; // 0.20
+        let centre;
+        if (p < overlap) centre = lerp(depart, sortie, (p + 1 - pStart) / runDur); // course (cycle précédent)
+        else if (p < pStart) centre = depart;                                      // hors cadre, caché
+        else centre = lerp(depart, sortie, (p - pStart) / runDur);                 // débarque + poursuit
+        const op = clamp01((centre - depart) / (PW * 1.2)); // fondu à l'entrée gauche
+        poyo.style.opacity = op.toFixed(2);
+        const r = jbScene.getBoundingClientRect();
+        let ps = (window.innerHeight - r.top) / (r.height + window.innerHeight);
+        ps = Math.max(0, Math.min(1, ps));
+        const y = (ps - 0.5) * 0.2 * course;
+        poyo.style.transform = `translateX(${centre - PW / 2}px) translateY(${y}px)`;
+        requestAnimationFrame(animerPoyo);
+      };
+      requestAnimationFrame(animerPoyo);
+    }
+  }
+
+  /* ---------- Jardibody : éléments qui arrivent de hors-cadre gauche AU SCROLL ----------
+     Réaction au scroll (pas une animation jouée) : quand la zone entre par le bas, les
+     éléments glissent de hors-cadre gauche vers leur place, avec fondu + rotation (30°)
+     qui se résorbe. Si on remonte, ça repart en sens inverse (réversible). */
+  const jbSlides = [...document.querySelectorAll(".jb-slide")];
+  if (jbSlides.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const ancre = document.querySelector("#jardibody .jb-contenu");
+    const scene = document.querySelector("#jardibody .jb-scene");
+    const clamp01 = k => Math.max(0, Math.min(1, k));
+    let homes = [];
+    const mesurer = () => {
+      const sr = scene.getBoundingClientRect();
+      homes = jbSlides.map(el => {
+        const prev = el.style.transform;
+        el.style.transform = "none";
+        const r = el.getBoundingClientRect();
+        el.style.transform = prev;
+        // distance pour qu'un élément "bas" démarre SOUS la scène (masqué par l'herbe + overflow)
+        const dBas = sr.height - (r.top - sr.top) + 40;
+        return { left: r.left, w: r.width, dBas };
+      });
+    };
+    let enAttente = false;
+    const maj = () => {
+      const r = ancre.getBoundingClientRect();
+      const sr = scene.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
+      // 0 quand le contenu entre par le bas, 1 quand il est bien dans l'écran (logo/titre/ligne/tampon)
+      const prog = clamp01((vh - r.top) / (vh * 0.5));
+      // texte + boutons : fenêtre TARDIVE et resserrée. Ça ne démarre que quand le centre de
+      // la scène est déjà haut dans l'écran, et ça se pose quand la scène est quasi centrée
+      // -> on voit l'image, le logo/titre se posent, PUIS le texte et les boutons montent.
+      const centreScene = sr.top + sr.height / 2;
+      const progBas = clamp01((vh * 0.75 - centreScene) / (vh * 0.3));
+      jbSlides.forEach((el, i) => {
+        const h = homes[i];
+        const ordre = +el.dataset.ordre || 0;
+        if (el.dataset.cote === "bas") {
+          // vient du BAS, de derrière l'herbe : monte jusqu'à sa place, et TARD (progBas).
+          // Pas de fondu : c'est l'herbe (opaque en bas) qui le masque puis le révèle.
+          const loc = Math.max(0, ordre - 3); // 0 = texte, 1 = jardibody.com, 2 = YouTube
+          const peB = clamp01((progBas - loc * 0.12) / (1 - loc * 0.12));
+          const easeB = 1 - Math.pow(1 - peB, 3);
+          el.style.transform = `translateY(${(1 - easeB) * h.dBas}px)`;
+          el.style.opacity = "1";
+          return;
+        }
+        // ease-out : l'élément arrive vite puis RALENTIT pour se poser (plutôt que de buter)
+        const pe = clamp01((prog - ordre * 0.08) / (1 - ordre * 0.08));
+        const ease = 1 - Math.pow(1 - pe, 3);
+        const marge = 160; // départ bien hors-cadre : la place pour fondre AVANT d'entrer
+        const fondu = 140;
+        const opMax = +el.dataset.opmax || 1;   // opacité au repos (le tampon reste à 0.92)
+        const baseRot = +el.dataset.baseRot || 0; // inclinaison au repos (le tampon reste penché)
+        let tx, op, rot;
+        if (el.dataset.cote === "droite") {
+          // vient de hors-cadre DROITE -> sa place, rotation ANTI-horaire qui se résorbe
+          tx = (1 - ease) * (vw - h.left + marge);
+          const bordGauche = h.left + tx;                 // bord gauche à l'écran
+          op = clamp01((vw + fondu - bordGauche) / fondu) * opMax;
+          rot = baseRot + (1 - ease) * 30;                // +30 -> baseRot (l'angle descend = anti-horaire)
+        } else {
+          // vient de hors-cadre GAUCHE -> sa place
+          tx = (1 - ease) * -(h.left + h.w + marge);
+          const bordDroit = h.left + tx + h.w;            // bord droit à l'écran
+          // fondu lié à la POSITION : 1 pile quand le bord entre -> le fondu se fait hors-cadre
+          op = clamp01((bordDroit + fondu) / fondu) * opMax;
+          // seul le logo tourne (horaire, léger) : -18° -> 0° ; le reste vient droit
+          rot = el.id === "jbLogo" ? (ease - 1) * 18 : baseRot;
+        }
+        el.style.transform = `translateX(${tx}px) rotate(${rot}deg)`;
+        el.style.opacity = op.toFixed(3);
+      });
+      enAttente = false;
+    };
+    const onScroll = () => { if (!enAttente) { enAttente = true; requestAnimationFrame(maj); } };
+    mesurer();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", () => { mesurer(); maj(); }, { passive: true });
+    maj();
+  }
+
   /* ---------- Timecode (chrono depuis l'arrivée sur la page) ---------- */
   const tcEl = document.querySelector(".timecode .code");
   if (tcEl) {

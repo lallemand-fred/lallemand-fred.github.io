@@ -1,1 +1,7 @@
 *.stackdump
+
+# documentation de travail interne — ne jamais publier sur GitHub Pages
+docs/
+
+# config locale de l'app (reglages, serveur de preview) — ne pas publier
+.claude/

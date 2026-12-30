@@ -1,6 +1,6 @@
 # AVANCEMENT.md — Intégration Portfolio Cinéma (siteClaude)
 
-Suivi des étapes pour intégrer `siteClaude/cinema.jsx` + `siteClaude/cinema.css` comme nouveau `index.html`, avec les vraies données du dépôt de base (`index.html`, `media/`, `Youtube/moyenMetrage.html`, pages secondaires) — voir règle "`index.html` est LA référence" dans `CLAUDE.md`.
+Suivi des étapes du site "Portfolio Cinéma". Les Phases 0 à 6 et les notes de décision sont un historique : elles citent des fichiers supprimés depuis (voir Phase 8). La structure actuelle est décrite dans `CLAUDE.md`.
 
 **L'ancien plan (8 phases basées sur `lallemand_casa_maquette.html`) est abandonné** — conservé ci-dessous en archive pour mémoire.
 
@@ -14,9 +14,10 @@ Phase 1 : Correction des chemins d'images              [x] Fait
 Phase 2 : Intégration dans index.html                  [x] Fait
 Phase 3 : Complétion du contenu (galerie, films)        [x] Fait
 Phase 4 : Contact & footer                              [x] Fait
-Phase 5 : Polish & responsive                           [~] Bien avancée (galerie/carrousel/police/mécanique projet corrigés) — reveal/theme toggle pas encore explicitement testés — reste : créer un vrai menu burger tablette/smartphone (Étape 5.23)
+Phase 5 : Polish & responsive                           [~] Bien avancée (galerie/carrousel/police/mécanique projet corrigés) — reveal/theme toggle pas encore explicitement testés — menu burger tablette/smartphone fait (Étape 5.23)
 Phase 6 : Mise à jour des pages secondaires             [x] Fait
 Phase 7 : Intégration MotoShop (future)                 [ ] En attente
+Phase 8 : Nettoyage et rangement du dépôt               [x] Fait
 ```
 
 ---
@@ -26,10 +27,12 @@ Phase 7 : Intégration MotoShop (future)                 [ ] En attente
 **Objectif** : trancher comment `cinema.jsx` (React + Babel via CDN, sans build) doit être livré en production.
 
 ### Etape 0.1 — Choisir Option A, B ou C
+
 - **Décidé le 2026-07-02 : Option A** (statique) — cohérence avec le reste du site (déjà en vanilla JS), pas de dépendance CDN React/Babel en prod, pas besoin de la réactivité de React pour cette page (juste thème, filtres galerie/films, effets scroll)
 - Statut : `[x]`
 
 ### Etape 0.2 — Conversion statique
+
 - Fait le 2026-07-02 : `cinema.jsx`/`cinema.css` retranscrits en HTML/CSS/JS vanilla
   - `CSS/styleCasa.css` — copie quasi telle quelle de `cinema.css` (déjà du CSS pur, pas de syntaxe JSX dedans), + `.plate.is-hidden`/`.vid.is-hidden` ajoutés pour le filtrage sans React
   - `JS/appCasa.js` — remplace toute la logique React (thème, scroll topbar, parallax, timecode, reveal-on-scroll IntersectionObserver, filtres galerie/films + flèches reel, curseur glow)
@@ -44,19 +47,23 @@ Phase 7 : Intégration MotoShop (future)                 [ ] En attente
 **Objectif** : remplacer tous les `src` pointant vers `siteClaude/assets/` par les vrais fichiers de `media/` (table de correspondance dans `CLAUDE.md`).
 
 ### Etape 1.1 — Logo et parallax
+
 - Fait le 2026-07-02 : `assets/logo_LF.png` → `logo_LF.png` (dans `Portfolio Cinéma.html`), `assets/parallax/parallax01-05.png` → `media/parallax/PNG/parallax01-05.png` (dans `cinema.jsx`)
 - Plus aucune référence à `siteClaude/assets/` dans `cinema.jsx` — confirmé par recherche
 - Statut : `[x]`
 
 ### Etape 1.2 — Photos, panoramiques, mini-planètes
+
 - Fait le 2026-07-02, en même temps que la Phase 3.1 (complétion galerie) : les 9 entrées d'origine corrigées vers `media/images/`, `media/panoramiques/`, `media/mini_planetes/`, et complétées avec tout le contenu manquant (voir Phase 3.1)
 - Statut : `[x]`
 
 ### Etape 1.3 — Vérifier chaque image une par une dans le navigateur
+
 - Confirmer qu'aucune image ne montre un contenu incohérent avec son intitulé (ex. vérifier qu'un panoramique montre bien un panoramique, pas autre chose)
 - Statut : `[ ]`
 
 ### Etape 1.4 — Corriger les données codées en dur (pas que les images)
+
 - ID YouTube de la catégorie "Moyen métrage" dans `VIDEOS` (`cinema.jsx`) corrigés le 2026-07-02 (étaient décalés d'un cran par rapport à `Youtube/moyenMetrage.html` — voir détail dans `CLAUDE.md`)
 - Email/GitHub/YouTube du Contact corrigés le 2026-07-02 (`lallemand_fred@hotmail.com`, `github.com/lallemand-fred`, `youtube.com/@belgiumvision`)
 - Carte "L'Hiver Noir — Film complet" ajoutée le 2026-07-02 (`yt: "9FbwLl1mf1g"`), à côté de la bande-annonce
@@ -69,14 +76,17 @@ Phase 7 : Intégration MotoShop (future)                 [ ] En attente
 **Objectif** : faire de la variante Portfolio Cinéma le nouveau `index.html` du site.
 
 ### Etape 2.1 — Sauvegarder l'index actuel
+
 - Fait le 2026-07-02 : ancien `index.html` copié vers `index_old.html`
 - Statut : `[x]`
 
 ### Etape 2.2 — Mettre en place la structure retenue en Phase 0
+
 - Fait le 2026-07-02 (Option A statique) : `index.html` remplacé par la structure validée de `casa.html` (identique, titre nettoyé de la mention "test statique")
 - Statut : `[x]`
 
 ### Etape 2.3 — Vérifier rendu visuel de base
+
 - `index.html` vérifié structurellement identique à `casa.html` (déjà validé par l'utilisateur) : 6 sprockets, 29 films, chemins corrects (galerie photo depuis réduite à 31 entrées, voir Étape 5.8)
 - Statut : `[x]` — validé par l'utilisateur dans le navigateur (voir retours des Étapes 5.4 à 5.8)
 
@@ -87,6 +97,7 @@ Phase 7 : Intégration MotoShop (future)                 [ ] En attente
 **Objectif** : la galerie et la liste de films de `cinema.jsx` couvraient au départ des extraits (9 photos, 12 vidéos) — complétées avec tout le contenu disponible dans `media/`/`index.html`.
 
 ### Etape 3.1 — Galerie photo
+
 - Fait le 2026-07-02 : tableau `PHOTOS` complété — 8 photos (`media/images/`), 12 panoramiques (`media/panoramiques/` + `Galerie_Pano/`), 14 mini-planètes (`media/mini_planetes/`), soit 34 entrées au total (réduit à 31 le 2026-07-03, voir Étape 5.8 — 3 doublons "hero" retirés)
 - Noms corrigés le 2026-07-02 avec les vrais noms officiels trouvés dans `PrixPhotos.html`/`PrixPano.html`/`PrixPlanete.html` (ex. Photo-3 = "Fleurs", pas "Quai — Outremeuse" comme l'avait inventé Claude Design — confirme le souci de mismatch signalé au tout début)
 - `pano-5` et `Planete-6` n'avaient pas de nom dans les pages Prix — noms donnés directement par l'utilisateur le 2026-07-02 : "Sous la pluie" (pano-5) et "Planète St Lambert — Flashy" (Planete-6, version différente de Planete-7)
@@ -94,10 +105,12 @@ Phase 7 : Intégration MotoShop (future)                 [ ] En attente
 - Statut : `[x]`
 
 ### Etape 3.3 — Format & support au survol (au lieu du prix)
+
 - Ajout le 2026-07-02 : chaque `PHOTOS` avec données Prix a maintenant `support`/`format` (ex. "Plaque aluminium" / "50 x 35 cm"), affichés dans un badge discret qui apparaît au survol de la carte (`.plate-meta` dans `cinema.css`, opacity 0→1 au hover) — le nom reste affiché comme avant sous l'image, pas de prix repris
 - Statut : `[x]`
 
 ### Etape 3.2 — Liste films
+
 - Courts métrages : les 7 manquants ajoutés le 2026-07-02 (Cantate pour un cambrioleur, Comme une ombre, Escale mortelle, 2h chrono, Thérapie de groupe, Amour & hasard, Hors contrôle) — les 11 courts métrages de `index.html` (carousel2) sont maintenant tous dans `cinema.jsx`
 - Série Joli-Bois : Ep 3 à 6 ajoutés le 2026-07-02 — les 6 épisodes sont maintenant tous dans `cinema.jsx`
 - Captations & animations logos : Trop en forme, Festival du film d'action sociale, Place aux enfants, SKO, BRK ajoutés le 2026-07-02 — tout le contenu de `index.html` est maintenant dans `cinema.jsx`
@@ -109,12 +122,14 @@ Phase 7 : Intégration MotoShop (future)                 [ ] En attente
 ## Phase 4 — Contact & footer
 
 ### Etape 4.1 — Formulaire de contact
+
 - Fait le 2026-07-02 : formulaire `formsubmit.co` (même action hashée `83a919eb28df6b2c574f6a644f13d4a0`, mêmes champs nom/email/message) intégré dans `#contact` sous les liens rapides, restylé avec labels flottants façon design cinéma (`.cf-field`, `.cf-submit` dans `CSS/styleCasa.css`)
 - Champ `_subject` corrigé ("Nouvau" → "Nouveau", coquille du formulaire d'origine)
 - `<input type="textarea">` (invalide) de l'ancien site remplacé par un vrai `<textarea>` — même nom de champ `message` reçu par formsubmit.co
 - Statut : `[x]`
 
 ### Etape 4.2 — Liens de contact et footer
+
 - Email/GitHub/YouTube corrigés dans `index.html` (2026-07-02) : `lallemand_fred@hotmail.com` / `https://github.com/lallemand-fred` / `https://www.youtube.com/@belgiumvision`
 - Footer déjà en place : `© 2026 Frédéric Lallemand` + `Liège / Dison, Belgique`
 - Statut : `[x]`
@@ -124,20 +139,25 @@ Phase 7 : Intégration MotoShop (future)                 [ ] En attente
 ## Phase 5 — Polish & responsive
 
 ### Etape 5.1 — Test mobile (< 640px)
+
 - Sprocket : trop de perforations (30) créaient des trous trop grands en mobile — réduit à 10 visibles sous 640px (`.sprocket i:nth-child(n+11) { display: none; }` dans `CSS/styleCasa.css`)
 - Statut : `[x]` pour le sprocket, reste à tester le reste de la page en mobile
 
 ### Etape 5.2 — Test tablette (640px–900px)
+
 - Sprocket : réduit à 15 perforations visibles entre 640px et 900px (`.sprocket i:nth-child(n+16) { display: none; }`)
 - Statut : `[x]` pour le sprocket, reste à tester le reste de la page en tablette
 
 ### Etape 5.3 — Vérifier interactions
+
 - Filtres galerie/films, theme toggle, reveal au scroll, flèches carousel testés et corrigés par l'utilisateur au fil des Étapes 5.4 à 5.8
 - Reste à tester spécifiquement : theme toggle et reveal au scroll (pas de retour utilisateur dessus pour l'instant, contrairement aux flèches/filtres/galerie)
 - Statut : `[x]` flèches/filtres/galerie — `[ ]` theme toggle/reveal non explicitement confirmés
 
 ### Etape 5.4 — Galerie photo : défilement souris, boucle infinie, lightbox
+
 Fait le 2026-07-03, suite à un retour utilisateur sur la section 02 — Photographie :
+
 - **Défilement à la souris** (`.reel`) : mousedown/mousemove/mouseup dans `JS/appCasa.js`, comme un glissé au doigt — appliqué à la galerie ET aux films (même composant `.reel` partagé)
 - **Boucle infinie** : arrivé au bout du reel (souris, flèches ou tactile), retour automatique au début après un court délai ; les flèches gauche/droite bouclent aussi dans les deux sens si on est déjà à une extrémité
 - **Lightbox plein écran** (galerie photo uniquement, pas les films qui gardent leur lien YouTube direct) : clic sur une photo → image en grand sur fond noir avec nom/format/support, flèches gauche/droite, glisser pour naviguer, croix en haut à droite pour fermer, clic sur le fond noir ferme aussi. Reste sur la position de scroll d'origine à la fermeture (overlay `position:fixed`, pas de navigation)
@@ -145,7 +165,9 @@ Fait le 2026-07-03, suite à un retour utilisateur sur la section 02 — Photogr
 - Statut : `[x]`
 
 ### Etape 5.5 — Correction du 2026-07-03 : flèches mal calées + panoramas coupés en mobile
+
 Retour utilisateur : les flèches ne calaient pas bien les images (surtout visible en filtre "Tout" et "Panoramiques" où les cartes n'ont pas toutes la même largeur), et les panoramas étaient tronqués en mode téléphone.
+
 - **Cause des flèches mal calées** : `reel.scrollBy()` utilisait un pas fixe (`data-step="560"`/`"460"`) alors que les cartes font 620px (Photos), 1040px (Panoramiques) ou 460px (Mini-planètes) — un pas unique ne peut pas s'aligner sur des largeurs différentes.
 - **Fix** : les flèches calculent maintenant la position réelle (`offsetLeft`) de la carte visible suivante/précédente et font un `scrollTo()` dessus, quel que soit sa largeur. `data-step` supprimé (devenu inutile) de `index.html`.
 - **Cause des panoramas coupés en mobile** : la règle mobile forçait `width: min(78vw, 460px)` sur toutes les cartes sans distinction de type, écrasant le format 2.26:1 d'un panoramique dans un cadre bien plus étroit → `object-fit: cover` rognait une grosse partie de l'image.
@@ -153,25 +175,32 @@ Retour utilisateur : les flèches ne calaient pas bien les images (surtout visib
 - Statut : `[x]`
 
 ### Etape 5.6 — Correction du 2026-07-03 : défilement saccadé + image collée à gauche
+
 Retour utilisateur : le défilement paraissait "aimanté"/saccadé, et l'image visée se collait à gauche du cadre au lieu d'être centrée.
+
 - **Cause** : `scroll-snap-type`/`scroll-snap-align` (CSS natif, alignement "start") entraient en conflit avec le `scrollTo(behavior:"smooth")` du JS — double mouvement (l'animation JS puis le "pull" natif du navigateur) qui donnait cette sensation saccadée, et l'alignement "start" collait toujours la carte à gauche.
 - **Fix** : `scroll-snap-type`/`scroll-snap-align` retirés de `.reel`/`.plate`/`.vid` (plus nécessaires, le JS gère déjà le positionnement précis). Les flèches centrent maintenant la carte visée dans le cadre visible (calcul `offsetLeft - (largeur cadre - largeur carte)/2`), et se basent sur la carte la plus proche du centre actuel pour savoir quelle est la "suivante"/"précédente".
 - Statut : `[x]`
 
 ### Etape 5.7 — Correction du 2026-07-03 : la boucle défilait au lieu d'apparaître directement
+
 Retour utilisateur : sur la dernière image, passer à la "suivante" faisait défiler visuellement toutes les images pour revenir à la première (pareil en sens inverse depuis la première) — repéré aussi bien sur la galerie photo que sur le carrousel vidéos YouTube (même code partagé `setupReel`).
+
 - **Fix** : quand la navigation boucle (dernière → première ou première → dernière), le `scrollTo` passe en `behavior: "auto"` (instantané, pas d'animation traversant tout le reel) au lieu de `"smooth"`. La navigation normale (image suivante/précédente sans boucler) reste animée en douceur. Même correction appliquée au retour automatique en fin de glissé/molette.
 - Statut : `[x]`
 
 ### Etape 5.8 — Correction du 2026-07-03 : doublon Tour Kennedy + retour arrière intempestif sur "Photos"
+
 Deux bugs signalés par l'utilisateur, tous deux liés au filtre "Photos" spécifiquement :
 
 **Doublon d'image** : `Tour_Kennedy01PETIT.jpg` (carte "hero" en tête de galerie) et `Photo-7.jpg` (cataloguée "Kennedy" dans `PrixPhotos.html`) sont la même photo — vérifié en comparant les deux fichiers. En creusant le même souci, les 2 autres cartes "hero" étaient logées à la même enseigne : `Pano_Parc_Boverie_PETIT02.jpg` = doublon de `Galerie_Pano/pano-8.jpg` ("Boverie"), et `Planete_Parc_BoveriePETIT.jpg` = doublon de `Planete-8.jpg` ("Planète Boverie"). Les 3 cartes "hero" retirées de `index.html` — la galerie passe de 34 à 31 entrées (7 photos, 11 panoramiques, 13 mini-planètes), chaque photo n'apparaît plus qu'une fois.
 
 **Retour arrière intempestif** : sur le filtre "Photos", cliquer flèche gauche jusqu'à la dernière image la faisait revenir aussitôt à la première. Cause : le centrage instantané de la carte lors d'un bouclage (Étape 5.7) déclenchait un évènement `scroll`, et la surveillance "boucle infinie au bout du glissé" (Étape 5.6) confondait ce centrage programmatique avec un vrai scroll utilisateur arrivé en bout de course — ça ne se voyait que sur "Photos" car c'est le seul filtre où le centrage de la dernière carte tombe assez près du bord réel pour déclencher la fausse détection. Fix : un indicateur `programmatic` ignore la surveillance "boucle infinie" pendant ~600ms après un centrage déclenché par les flèches.
+
 - Statut : `[x]`
 
 ### Etape 5.9 — Correction du 2026-07-03 : titre Web lab, plancher de police desktop, mécanique fenêtre projet
+
 Trois retours utilisateur traités ensemble sur la section `#project` :
 
 - **Titre** : "Le code, en tournage." remplacé par "Ce que je construis." (`index.html`, `CLAUDE.md` mis à jour en conséquence).
@@ -186,6 +215,7 @@ Trois retours utilisateur traités ensemble sur la section `#project` :
 ### Etape 5.10 — Correction du 2026-07-06 : saut automatique intempestif vers la première image (galerie)
 
 Retour utilisateur : sur la galerie photo (filtre Panoramiques), en arrivant sur la dernière image (Botanique) et en restant dessus quelques secondes, l'image sautait brusquement vers la première (Bavière) sans action de l'utilisateur.
+
 - **Cause** : le mécanisme de "boucle infinie au bout du scroll" (Étape 5.4/5.8, `JS/appCasa.js`) surveillait tout mouvement de scroll du reel et, ~350ms après s'être arrêté en position de fin, sautait automatiquement au début — se déclenchant donc simplement en s'arrêtant sur la dernière carte (via flèche ou scroll), pas seulement en essayant de continuer au-delà.
 - **Fix** : suppression de cette surveillance automatique (`atEnd`, `loopTimer`, et les variables `programmatic`/`programmaticTimer` associées, devenues inutiles). Le bouclage reste disponible mais uniquement de façon volontaire via les flèches (clic sur "suivant" alors qu'on est déjà sur la dernière carte → repart sur la première, et inversement) — comportement déjà en place et non affecté par ce fix.
 - Vérifié par l'utilisateur : "ça marche nickel".
@@ -305,14 +335,15 @@ Retour utilisateur suite à l'Étape 5.21 : deux libellés détonnaient dans les
 Question ouverte depuis l'Étape 5.20 : `nav.top-links` passe juste en `display: none` sous 820px (`CSS/styleCasa.css` ligne 100), sans aucun remplacement pour tablette/smartphone — le nouveau site n'a donc actuellement aucun menu de navigation sous 820px.
 
 - **Décision utilisateur (2026-07-06)** : créer un vrai menu burger pour ces tailles d'écran.
-- **À faire** : concevoir et intégrer un menu burger dans `index.html`/`CSS/styleCasa.css`/`JS/appCasa.js` pour le format tablette et smartphone (< 820px), cohérent avec le design "Portfolio Cinéma".
-- Statut : `[ ]`
+- **Fait** : menu burger intégré dans `index.html`/`CSS/styleCasa.css`/`JS/appCasa.js` pour le format tablette et smartphone (< 820px).
+- Statut : `[x]`
 
 ---
 
 ## Phase 6 — Mise à jour des pages secondaires
 
 ### Etape 6.1 — Lien "retour accueil"
+
 Fait le 2026-07-06. Vérification : dans les 6 pages secondaires (`PHOTOS.html`, `PANO.html`, `PLANETE.html`, `PrixPhotos.html`, `PrixPano.html`, `PrixPlanete.html`), les liens "Accueil" (`index.html`) et "Contact" (`index.html#contact`) pointaient déjà correctement vers le nouveau design — seul le lien "Vidéos" restait cassé.
 
 - **Cause** : `index.html#video` référençait un ancien id de section (`#video`, présent dans `index_old.html`) qui n'existe plus dans le nouveau design — les sections y sont `#about`, `#gallery`, `#films`, `#credits`, `#project`, `#contact`. Le clic sur "Vidéos" depuis une page secondaire n'atterrissait donc nulle part en particulier (retour en haut de page).
@@ -333,30 +364,44 @@ Une piste plus ambitieuse a aussi été discutée (faire évoluer MotoShop en ma
 **Le travail de mise en ligne (hébergement + déploiement) se fait directement dans le dépôt MotoShop** (`appAngular/`, voir ses propres fichiers `.claude/*.md`), pas ici — pour rester cohérent avec les consignes propres à ce projet. Cette Phase 7 reprendra une fois MotoShop réellement déployé et accessible en ligne : il faudra alors revenir ici pour l'intégrer dans `#project`.
 
 ### Etape 7.1 — Décider le mode d'intégration
+
 - Lien externe / iframe / section dédiée avec screenshot
 - Statut : `[ ]`
 
 ### Etape 7.2 — Déployer MotoShop
+
 - Fait ailleurs, dans le dépôt MotoShop lui-même (voir note ci-dessus) — hébergement décidé (services gratuits séparés) mais déploiement pas encore réalisé
 - Statut : `[ ]`
 
 ---
 
+## Phase 8 — Nettoyage et rangement du dépôt
+
+Fait le 2026-12-03, étape par étape, avec test et commit entre les étapes.
+
+- Anciens fichiers déplacés dans `ancien/`, puis supprimés en 3 lots : brouillons de design, essais, ancien site et anciennes galeries
+- Médias qui ne servaient plus supprimés (36 fichiers, dont les vignettes des anciens carrousels vidéo)
+- Démos du Web lab rangées dans `demos/` (avec leurs CSS et JS), liens ajustés dans `index.html`
+- `.gitignore` ajouté (`*.stackdump`)
+- Statut : `[x]`
+
+---
+
 ## Notes de décision
 
-| Question | Décision | Date |
-|---|---|---|
-| Variante siteClaude retenue ? | Portfolio Cinéma (`cinema.jsx`) | 2026-07-02 |
-| React/Babel CDN ou conversion statique ? | Statique (Option A) — `CSS/styleCasa.css` + `JS/appCasa.js` | 2026-07-02 |
-| Compléter galerie/films avec le contenu manquant de `media/` ? | Oui — galerie et liste films complétées intégralement | 2026-07-02 |
-| Source officielle des images ? | `media/` (dépôt de base), jamais `siteClaude/assets/` | 2026-07-02 |
-| Email/GitHub de contact ? | `lallemand_fred@hotmail.com` / `https://github.com/lallemand-fred` (corrigés dans `cinema.jsx`) | 2026-07-02 |
-| README de handoff disponible ? | Oui — `siteClaude/README.md`, fait foi en cas de doute | 2026-07-02 |
-| Page galerie locale pour L'Hiver Noir (comme `Youtube/moyenMetrage.html`) ou lien direct ? | Lien direct — pas de galerie à recréer | 2026-07-02 |
-| Titre section Web lab ? | "Ce que je construis." (remplace "Le code, en tournage.") | 2026-07-03 |
-| Plancher de police desktop ? | 16px minimum pour le texte à lire (pas les micro-labels), mobile inchangé | 2026-07-03 |
-| Déclencheur mécanique fenêtre projet ? | Hover sur desktop + clic partout (tactile compris) | 2026-07-03 |
-| Hébergement MotoShop (BD/backend/images, jusque-là en local) ? | Services gratuits séparés (Vercel/Netlify + Render/Railway + Neon/Supabase + Cloudinary) — travail fait dans le dépôt MotoShop, pas ici | 2026-07-06 |
+| Question                                                                                   | Décision                                                                                                                                | Date       |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Variante siteClaude retenue ?                                                              | Portfolio Cinéma (`cinema.jsx`)                                                                                                         | 2026-07-02 |
+| React/Babel CDN ou conversion statique ?                                                   | Statique (Option A) — `CSS/styleCasa.css` + `JS/appCasa.js`                                                                             | 2026-07-02 |
+| Compléter galerie/films avec le contenu manquant de `media/` ?                             | Oui — galerie et liste films complétées intégralement                                                                                   | 2026-07-02 |
+| Source officielle des images ?                                                             | `media/` (dépôt de base), jamais `siteClaude/assets/`                                                                                   | 2026-07-02 |
+| Email/GitHub de contact ?                                                                  | `lallemand_fred@hotmail.com` / `https://github.com/lallemand-fred` (corrigés dans `cinema.jsx`)                                         | 2026-07-02 |
+| README de handoff disponible ?                                                             | Oui — `siteClaude/README.md`, fait foi en cas de doute                                                                                  | 2026-07-02 |
+| Page galerie locale pour L'Hiver Noir (comme `Youtube/moyenMetrage.html`) ou lien direct ? | Lien direct — pas de galerie à recréer                                                                                                  | 2026-07-02 |
+| Titre section Web lab ?                                                                    | "Ce que je construis." (remplace "Le code, en tournage.")                                                                               | 2026-07-03 |
+| Plancher de police desktop ?                                                               | 16px minimum pour le texte à lire (pas les micro-labels), mobile inchangé                                                               | 2026-07-03 |
+| Déclencheur mécanique fenêtre projet ?                                                     | Hover sur desktop + clic partout (tactile compris)                                                                                      | 2026-07-03 |
+| Hébergement MotoShop (BD/backend/images, jusque-là en local) ?                             | Services gratuits séparés (Vercel/Netlify + Render/Railway + Neon/Supabase + Cloudinary) — travail fait dans le dépôt MotoShop, pas ici | 2026-07-06 |
 
 ---
 
@@ -367,14 +412,18 @@ Ancien objectif : reconstruire `index.html` à partir de `lallemand_casa_maquett
 Données réelles des carousels vidéo (toujours valables pour la Phase 3.2) :
 
 **Carousel 1 — Moyens métrages :**
+
 - L'Hiver Noir (lien interne `./Youtube/moyenMetrage.html`)
 - Le tour du monde, Starlettes, Making of Starlettes, Comme si c'était hier (YouTube)
 
 **Carousel 2 — Courts métrages :**
+
 - Dehors !, Deux gouttes d'eau, Cantate pour un cambrioleur, La rue beauregard, Comme une ombre, Escale mortelle, 2h chrono, Thérapie de groupe, Amour & hasard, Le Couloir, Hors contrôle
 
 **Carousel 3 — Captations & animations logos :**
+
 - Trop en forme, Festival de Liège, Festival du film d'action sociale, Place aux enfants, BILDO, PixL, SKO, BRK
 
 **Carousel 4 — Série Joli-Bois :**
+
 - Épisodes 1 à 6
