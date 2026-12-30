@@ -102,10 +102,14 @@ header.top {
   border-bottom: 1px solid transparent;
   transition:
     border-color 0.3s,
-    background 0.3s;
+    background 0.3s,
+    transform 0.3s;
 }
 header.top.scrolled {
   border-bottom-color: var(--line);
+}
+header.top.nav-cachee {
+  transform: translateY(-100%);
 }
 .topbar-inner {
   max-width: 1180px;

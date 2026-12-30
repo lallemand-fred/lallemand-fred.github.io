@@ -38,12 +38,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* ---------- Topbar : bordure au scroll ---------- */
+  /* ---------- Topbar : bordure au scroll + masquage ---------- */
   const topbar = document.querySelector("header.top");
   if (topbar) {
     const onTopbarScroll = () => topbar.classList.toggle("scrolled", window.scrollY > 40);
     onTopbarScroll();
     window.addEventListener("scroll", onTopbarScroll, { passive: true });
+
+    // la nav : cachée quand on descend, revient direct dès qu'on remonte (même logique que jardibody.com)
+    let dernierScroll = window.scrollY;
+    window.addEventListener("scroll", () => {
+      const scrollActuel = window.scrollY;
+      const descend = scrollActuel > dernierScroll;
+      const navCollee = topbar.getBoundingClientRect().top <= 0;
+      // on garde la nav visible tant que le menu burger est ouvert
+      const menuOuvert = topbar.classList.contains("menu-ouvert");
+      topbar.classList.toggle("nav-cachee", descend && navCollee && !menuOuvert);
+      dernierScroll = scrollActuel;
+    }, { passive: true });
   }
 
   /* ---------- Menu burger (≤ 820px) ---------- */
