@@ -1304,7 +1304,7 @@ section.blk {
 .contact-links a {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center; /* centré : le label est maintenant une icône, plus du texte */
   gap: 24px;
   padding: 14px 0;
   border-top: 1px dashed var(--line);
@@ -1320,11 +1320,15 @@ section.blk {
   color: var(--amber);
 }
 .cl-label {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--ink-dim);
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-dim); /* l'icône GitHub (currentColor) hérite de cette teinte -> visible clair/sombre */
+}
+/* icônes de marque (GitHub, YouTube) à la place du libellé texte */
+.cl-ico {
+  width: 22px;
+  height: 22px;
+  display: block;
 }
 .cl-val {
   font-size: 16px;
