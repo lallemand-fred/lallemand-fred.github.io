@@ -111,6 +111,15 @@ header.top.scrolled {
 header.top.nav-cachee {
   transform: translateY(-100%);
 }
+/* en clair : navbar 100% opaque (plus de transparence) pour ne pas voir le foncé a travers.
+   En dark on ne touche a rien : transparence + gloss gardes. */
+[data-theme="light"] header.top {
+  background: var(--bg);
+}
+/* en clair : on assombrit le logo pour qu'il reste lisible sur le creme */
+[data-theme="light"] .brand img {
+  filter: brightness(0.62) saturate(1.3);
+}
 .topbar-inner {
   max-width: 1180px;
   margin: 0 auto;
